@@ -23,21 +23,21 @@ class TeamMember {
 /// Telegram por los datos reales de cada integrante.
 const _team = <TeamMember>[
   TeamMember(
-    name: 'Integrante 1', // TODO: nombre completo
+    name: 'Gregory Martínez',
     matricula: '2024-1413',
     phone: '+18090000001', // TODO: teléfono real
     telegram: 'usuario1', // TODO: usuario de Telegram
     photo: 'assets/team/member1.png',
   ),
   TeamMember(
-    name: 'Integrante 2', // TODO: nombre completo
+    name: 'Ángel Grullón',
     matricula: '2024-1171',
     phone: '+18090000002', // TODO: teléfono real
     telegram: 'usuario2', // TODO: usuario de Telegram
     photo: 'assets/team/member2.png',
   ),
   TeamMember(
-    name: 'Integrante 3', // TODO: nombre completo
+    name: 'José Leonardo Reyes',
     matricula: '2024-1547',
     phone: '+18090000003', // TODO: teléfono real
     telegram: 'usuario3', // TODO: usuario de Telegram
