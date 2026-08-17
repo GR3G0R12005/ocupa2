@@ -23,16 +23,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late ApiService _api;
   late Future<List<Experience>> _future;
 
+  bool _inited = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _api = context.read<ApiService>();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    if (!_inited) {
+      _inited = true;
+      _future = _api.myExperiences();
+    }
   }
 
   void _reload() => setState(() => _future = _api.myExperiences());

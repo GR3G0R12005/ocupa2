@@ -21,16 +21,16 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
   late Future<Contract> _future;
   bool _busy = false;
 
+  bool _inited = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _api = context.read<ApiService>();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    if (!_inited) {
+      _inited = true;
+      _future = _api.contract(widget.contractId);
+    }
   }
 
   void _reload() => setState(() => _future = _api.contract(widget.contractId));

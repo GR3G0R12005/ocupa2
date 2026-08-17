@@ -21,16 +21,16 @@ class _ForumTopicScreenState extends State<ForumTopicScreen> {
   final _comment = TextEditingController();
   bool _sending = false;
 
+  bool _inited = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _api = context.read<ApiService>();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    if (!_inited) {
+      _inited = true;
+      _future = _api.forumTopic(widget.topicId);
+    }
   }
 
   @override

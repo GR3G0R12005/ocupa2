@@ -20,17 +20,19 @@ class _OfferApplicantsScreenState extends State<OfferApplicantsScreen> {
   late ApiService _api;
   late Future<List<Application>> _future;
   bool _deactivating = false;
+  late bool _active;
+
+  bool _inited = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _api = context.read<ApiService>();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    if (!_inited) {
+      _inited = true;
+      _active = widget.offer.active;
+      _future = _api.offerApplications(widget.offer.id);
+    }
   }
 
   void _reload() =>
@@ -91,8 +93,9 @@ class _OfferApplicantsScreenState extends State<OfferApplicantsScreen> {
     try {
       await _api.deactivateOffer(widget.offer.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Oferta desactivada.')));
+      setState(() => _active = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Oferta desactivada.'), backgroundColor: Colors.orange));
     } on ApiException catch (e) {
       _err(e.message);
     } finally {
@@ -109,7 +112,7 @@ class _OfferApplicantsScreenState extends State<OfferApplicantsScreen> {
       appBar: AppBar(
         title: Text(widget.offer.jobTypeName ?? 'Aplicantes'),
         actions: [
-          if (widget.offer.active)
+          if (_active)
             IconButton(
               tooltip: 'Desactivar oferta',
               icon: _deactivating
@@ -121,7 +124,17 @@ class _OfferApplicantsScreenState extends State<OfferApplicantsScreen> {
             ),
         ],
       ),
-      body: FutureBuilder<List<Application>>(
+      body: Column(
+        children: [
+          if (!_active) _InactiveBanner(),
+          Expanded(child: _buildList()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildList() {
+    return FutureBuilder<List<Application>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
@@ -164,6 +177,35 @@ class _OfferApplicantsScreenState extends State<OfferApplicantsScreen> {
             ),
           );
         },
+    );
+  }
+}
+
+class _InactiveBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: Colors.orange.shade100,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          const Icon(Icons.block, color: Colors.orange, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Text('Oferta desactivada',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: Color(0xFFB25E00))),
+                SizedBox(height: 2),
+                Text('Ya no aparece en el listado ni admite nuevas aplicaciones.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFFB25E00))),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

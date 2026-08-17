@@ -19,16 +19,16 @@ class _MyContractsScreenState extends State<MyContractsScreen> {
   String? _filter; // null | active | inactive
   late Future<List<Contract>> _future;
 
+  bool _inited = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _api = context.read<ApiService>();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    if (!_inited) {
+      _inited = true;
+      _future = _api.myContracts(status: _filter);
+    }
   }
 
   void _reload() => setState(() => _future = _api.myContracts(status: _filter));
